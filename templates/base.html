@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Professional Ice Cream Sales Prediction Platform using Machine Learning" />
+    <meta name="keywords" content="prediction, machine learning, sales forecasting, ice cream" />
+    <meta name="author" content="Ice Cream Analytics" />
+    <title>Ice Cream Sales Predictor | AI-Powered Forecasting</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="#" class="logo">
+                    🍦 Ice Cream Analytics
+                </a>
+                <ul class="nav-items">
+                    <li><a href="#prediction">Prediction</a></li>
+                    <li><a href="#stats">Statistics</a></li>
+                    <li><a href="#model">Model Info</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-icon">🍦</div>
+                <h1>Ice Cream Sales Predictor</h1>
+                <p>Advanced machine learning model to forecast ice cream sales based on weather, day of week, and seasonal patterns</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ALERTS CONTAINER -->
+    <section class="main-wrapper">
+        <div class="container">
+            <div id="alerts-container"></div>
+        </div>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <section class="main-wrapper section-padding" id="prediction">
+        <div class="container">
+            <div class="content-grid">
+                <!-- PREDICTION FORM -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">📊</div>
+                        <h2>Make a Prediction</h2>
+                    </div>
+
+                    <form method="POST" action="/predict">
+                        <div class="form-group">
+                            <label for="temperature">Temperature (°F)</label>
+                            <input
+                                type="number"
+                                id="temperature"
+                                name="temperature"
+                                step="0.1"
+                                required
+                                min="0"
+                                max="150"
+                                placeholder="e.g., 65.5"
+                            />
+                            <div class="input-helper">Enter temperature in Fahrenheit</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rainfall">Rainfall (inches)</label>
+                            <input
+                                type="number"
+                                id="rainfall"
+                                name="rainfall"
+                                step="0.01"
+                                required
+                                min="0"
+                                max="10"
+                                placeholder="e.g., 0.5"
+                            />
+                            <div class="input-helper">Enter rainfall amount (0-10 inches)</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="day_of_week">Day of Week</label>
+                            <select id="day_of_week" name="day_of_week" required>
+                                <option value="">Select a day...</option>
+                                {% for day in days %}
+                                <option value="{{ day }}">{{ day }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="input-helper">Choose the day of week</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="month">Month</label>
+                            <select id="month" name="month" required>
+                                <option value="">Select a month...</option>
+                                {% for month in months %}
+                                <option value="{{ month }}">{{ month }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="input-helper">Choose the month</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            🔮 Make Prediction
+                        </button>
+                        <a href="/" class="btn btn-secondary btn-block" style="margin-top: 10px; text-decoration: none; display: inline-block;">
+                            🔄 Reset Form
+                        </a>
+                    </form>
+                </div>
+
+                <!-- PREDICTION RESULTS -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon">✨</div>
+                        <h2>Prediction Results</h2>
+                    </div>
+                    <div id="results-container" class="mt-4">
+                        {% if result %}
+                            {% if result.error %}
+                                <div class="alert alert-error">
+                                    <strong>Error:</strong> {{ result.error }}
+                                </div>
+                            {% else %}
+                                <div class="result-card">
+                                    <div class="result-label">🍦 Predicted Ice Cream Sales</div>
+                                    <div class="result-value">{{ result.prediction }}</div>
+                                    <div class="result-unit">units expected to be sold</div>
+                                    <div class="confidence-badge">
+                                        ✅ Confidence: {{ result.confidence|upper }}
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <h3 style="color: var(--primary); margin-bottom: 1rem;">📋 Input Details</h3>
+                                    <div class="info-row">
+                                        <span class="info-label">Temperature</span>
+                                        <span class="info-value">{{ result.input.temperature }}°F</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Rainfall</span>
+                                        <span class="info-value">{{ result.input.rainfall }} in</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Day of Week</span>
+                                        <span class="info-value">{{ result.input.day_of_week }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Month</span>
+                                        <span class="info-value">{{ result.input.month }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Model R² Score</span>
+                                        <span class="info-value">{{ result.model_r2 }}</span>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        {% else %}
+                            <p class="text-muted" style="text-align: center; padding: 40px 0;">
+                                Fill out the form and click "Make Prediction" to see results
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATISTICS SECTION -->
+            <div class="card mt-6" id="stats">
+                <div class="card-header">
+                    <div class="card-icon">📈</div>
+                    <h2>Dataset Statistics</h2>
+                </div>
+                <div class="stats-grid">
+                    {% if stats %}
+                        <div class="stat-box">
+                            <div class="stat-value">{{ stats.total_records }}</div>
+                            <div class="stat-label">Total Records</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">{{ stats.average_sales }}</div>
+                            <div class="stat-label">Avg Sales</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">{{ stats.max_sales }}</div>
+                            <div class="stat-label">Peak Sales</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">{{ stats.min_sales }}</div>
+                            <div class="stat-label">Min Sales</div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- MODEL INFORMATION SECTION -->
+            <div class="card mt-6" id="model">
+                {% if model_info %}
+                    <h3 style="color: var(--primary); margin-bottom: 1.5rem;">📊 Model Performance</h3>
+                    <div class="info-row">
+                        <span class="info-label">R² Score</span>
+                        <span class="info-value">{{ model_info.r2_score }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">MAE (Mean Absolute Error)</span>
+                        <span class="info-value">{{ model_info.mae }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">RMSE</span>
+                        <span class="info-value">{{ model_info.rmse }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Training Samples</span>
+                        <span class="info-value">{{ model_info.samples }}</span>
+                    </div>
+                    <h3 style="color: var(--primary); margin-top: 2rem; margin-bottom: 1.5rem;">📈 Feature Coefficients</h3>
+                    <div class="info-row">
+                        <span class="info-label">Temperature</span>
+                        <span class="info-value">{{ model_info.temperature_coef }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Rainfall</span>
+                        <span class="info-value">{{ model_info.rainfall_coef }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Day of Week</span>
+                        <span class="info-value">{{ model_info.day_coef }}</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Month</span>
+                        <span class="info-value">{{ model_info.month_coef }}</span>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Ice Cream Sales Analytics. All rights reserved.</p>
+            <p>Powered by <strong>Machine Learning</strong> | Built with <strong>Python, Flask & TensorFlow</strong></p>
+            <p>Data-driven predictions for smarter business decisions</p>
+        </div>
+    </footer>
+
+</body>
+</html>
